@@ -9,6 +9,7 @@ import SpendingDialog from "./SpendingDialog.jsx";
 import Menu from "./Menu.jsx";
 import Printable from "./Printable.jsx";
 import PrintBills from "./PrintBills.jsx";
+import PrintBillsDialog from "./PrintBillsDialog.jsx";
 import PrintSheet from "./PrintSheet.jsx";
 
 const MONTHS = Array.from({length: 12}, (_, i) =>
@@ -95,8 +96,11 @@ function Dashboard({session, date, onDateChange}) {
   const sheetUnits = (letters) => unitsWithRent.filter(u => letters.includes(u.id.slice(-1)));
   // General spendings marked for_ab go on the A & B sheet, the rest (incl. unset) on C & D
   const sheetGeneralSpendings = (letters) => generalSpendings.filter(s => Boolean(s.for_ab) === (letters === 'AB'));
-  // {kind: 'bills'} or {kind: 'sheet', letters}; rendered only while printing
+  // {kind: 'bills', note} or {kind: 'sheet', letters}; rendered only while printing
   const [printJob, setPrintJob] = useState(null);
+  const [confirmingBills, setConfirmingBills] = useState(false);
+  // Saved on every rent row of the month, so any of them holds it
+  const billNote = unitsWithRent.find(u => u.monthlyRent.note)?.monthlyRent.note ?? '';
 
   useEffect(() => {
     if (!printJob) return;
@@ -192,7 +196,7 @@ function Dashboard({session, date, onDateChange}) {
           {
             label: `Print ${monthLabel} bills`, icon: <PrinterIcon/>, disabled: !unitsWithRent.length,
             title: unitsWithRent.length ? undefined : 'No rent set for this month',
-            onClick: () => setPrintJob({kind: 'bills'}),
+            onClick: () => setConfirmingBills(true),
           },
           ...['AB', 'CD'].map(letters => ({
             label: `Print ${letters[0]} & ${letters[1]} sheet`, icon: <PrinterIcon/>,
@@ -293,10 +297,20 @@ function Dashboard({session, date, onDateChange}) {
                           reloadData();
                         }}/>
       )}
+      {confirmingBills && (
+        <PrintBillsDialog month={firstDayOfMonth} monthLabel={monthLabel} count={unitsWithRent.length}
+                          savedNote={billNote}
+                          onClose={() => setConfirmingBills(false)}
+                          onPrint={note => {
+                            setConfirmingBills(false);
+                            reloadData();
+                            setPrintJob({kind: 'bills', note});
+                          }}/>
+      )}
       {printJob && (
         <Printable>
           {printJob.kind === 'bills'
-            ? <PrintBills units={unitsWithRent} date={date}/>
+            ? <PrintBills units={unitsWithRent} date={date} note={printJob.note}/>
             : <PrintSheet units={sheetUnits(printJob.letters)}
                           generalSpendings={sheetGeneralSpendings(printJob.letters)} date={date}/>}
         </Printable>

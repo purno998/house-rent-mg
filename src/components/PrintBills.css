@@ -6,6 +6,7 @@
         grid-template-rows: 1fr 1fr;
         column-gap: 18mm;
         height: 264mm;
+        font-size: 16pt;
         break-after: page;
     }
     .bills-page:last-child {
@@ -13,14 +14,14 @@
     }
 
     .bill {
-        padding-top: 8mm;
+        padding-top: 6mm;
         break-inside: avoid;
     }
     .bill-row {
         display: grid;
         grid-template-columns: 40mm 5mm 1fr;
         align-items: baseline;
-        padding: 1.6mm 0;
+        padding: 1mm 0;
     }
     .bill-row .amount {
         width: 26mm;
@@ -33,5 +34,8 @@
     }
     .bill-total span:first-child {
         font-weight: 700;
+    }
+    .bill-note {
+        margin: 4mm 0 0;
     }
 }

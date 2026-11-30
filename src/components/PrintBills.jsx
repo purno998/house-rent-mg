@@ -1,7 +1,7 @@
 import './PrintBills.css'
 import {bnMonth, bnUnitId, byUnitId, CHARGES, chargeableSpendings, taka} from "../utils/bills.js";
 
-function Bill({unit, month}) {
+function Bill({unit, month, note}) {
   const rent = unit.monthlyRent;
   const rows = [
     ['মাস', month],
@@ -25,12 +25,13 @@ function Bill({unit, month}) {
         <span>:</span>
         <span className="amount">{taka(unit.total)}</span>
       </div>
+      {note && <p className="bill-note">({note})</p>}
     </div>
   );
 }
 
 // Bill slips, four per A4 page
-function PrintBills({units, date}) {
+function PrintBills({units, date, note}) {
   const month = bnMonth(date);
   const sorted = [...units].sort(byUnitId);
   const pages = [];
@@ -38,7 +39,7 @@ function PrintBills({units, date}) {
 
   return pages.map((page, i) => (
     <section className="bills-page" key={i}>
-      {page.map(unit => <Bill key={unit.id} unit={unit} month={month}/>)}
+      {page.map(unit => <Bill key={unit.id} unit={unit} month={month} note={note}/>)}
     </section>
   ));
 }
