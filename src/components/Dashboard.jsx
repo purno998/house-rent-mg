@@ -134,7 +134,8 @@ function Dashboard({session, date, onDateChange}) {
     Promise.all([
       supabase.from('units').select(select)
         .eq('monthly_rents.month', firstDayOfMonth)
-        .eq('unit_month_totals.month', firstDayOfMonth),
+        .eq('unit_month_totals.month', firstDayOfMonth)
+        .order('id'),
       supabase.from('monthly_spendings').select()
         .eq('month', firstDayOfMonth).is('unit_id', null).order('created_at'),
     ]).then(([unitRows, general]) => {
